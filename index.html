@@ -1,0 +1,312 @@
+{\rtf1\ansi\ansicpg1252\cocoartf2868
+\cocoatextscaling0\cocoaplatform0{\fonttbl\f0\fswiss\fcharset0 Helvetica;}
+{\colortbl;\red255\green255\blue255;}
+{\*\expandedcolortbl;;}
+\paperw11900\paperh16840\margl1440\margr1440\vieww11520\viewh8400\viewkind0
+\pard\tx720\tx1440\tx2160\tx2880\tx3600\tx4320\tx5040\tx5760\tx6480\tx7200\tx7920\tx8640\pardirnatural\partightenfactor0
+
+\f0\fs24 \cf0 <!DOCTYPE html>\
+<html lang="zh-Hant">\
+<head>\
+    <meta charset="UTF-8">\
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">\
+    <title>\uc0\u25490 \u24231 \u21161 \u25163  Pro - \u32218 \u19978 \u27491 \u24335 \u29256 </title>\
+    <!-- \uc0\u24341 \u20837  Tailwind CSS -->\
+    <script src="https://cdn.tailwindcss.com"></script>\
+    <!-- \uc0\u24341 \u20837  html2canvas \u29992 \u26044 \u36664 \u20986 \u22294 \u29255  -->\
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>\
+    <style>\
+        .canvas-area \{\
+            background-image: radial-gradient(#cbd5e1 1px, transparent 1px);\
+            background-size: 20px 20px;\
+            cursor: grab;\
+            min-height: 2000px;\
+            min-width: 2000px;\
+        \}\
+        .canvas-area:active \{ cursor: grabbing; \}\
+        .table-node \{\
+            transition: box-shadow 0.2s ease;\
+            touch-action: none;\
+            user-select: none;\
+        \}\
+        .table-node:hover \{ box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1); \}\
+        .modal-overlay \{ background-color: rgba(0,0,0,0.5); \}\
+        \
+        /* \uc0\u21015 \u21360 \u27169 \u24335 \u20778 \u21270  */\
+        @media print \{\
+            aside, header, .canvas-controls, .hint-text \{\
+                display: none !important;\
+            \}\
+            body, main, .bg-slate-200 \{\
+                background: white !important;\
+                overflow: visible !important;\
+            \}\
+            #canvas-content \{\
+                transform: scale(1) !important;\
+                position: relative !important;\
+                left: 0 !important;\
+                top: 0 !important;\
+            \}\
+            .table-node \{\
+                position: relative !important;\
+                display: inline-block !important;\
+                margin: 10px !important;\
+                left: auto !important;\
+                top: auto !important;\
+                page-break-inside: avoid;\
+            \}\
+        \}\
+    </style>\
+</head>\
+<body class="bg-slate-50 h-screen overflow-hidden flex flex-col">\
+\
+    <!-- \uc0\u38914 \u37096 \u21015  -->\
+    <header class="bg-slate-900 text-white p-4 flex justify-between items-center shrink-0">\
+        <div class="flex items-center space-x-3">\
+            <div class="bg-indigo-600 p-2 rounded-lg">\
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 9V6a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v3"/><path d="M3 16a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-5a2 2 0 0 0-4 0v1.5a.5.5 0 0 1-.5.5h-9a.5.5 0 0 1-.5-.5V11a2 2 0 0 0-4 0z"/><path d="M5 18v2"/><path d="M19 18v2"/></svg>\
+            </div>\
+            <div>\
+                <h1 class="text-xl font-bold">\uc0\u25490 \u24231 \u21161 \u25163  Pro</h1>\
+                <p class="text-xs text-slate-400">\uc0\u23560 \u29992 \u25490 \u24231 \u31649 \u29702 \u24037 \u20855 </p>\
+            </div>\
+        </div>\
+        <div class="flex space-x-2">\
+            <button onclick="saveToLocal()" class="bg-slate-700 hover:bg-slate-600 px-4 py-2 rounded-md text-sm font-medium transition">\
+                \uc0\u55357 \u56510  \u26283 \u23384 \u36914 \u24230 \
+            </button>\
+            <button onclick="smartLayout()" class="bg-indigo-600 hover:bg-indigo-500 px-4 py-2 rounded-md text-sm font-medium transition">\
+                \uc0\u10024  \u26234 \u24935 \u25490 \u29256 \
+            </button>\
+            <button onclick="exportSeatingChart()" class="bg-emerald-600 hover:bg-emerald-500 px-4 py-2 rounded-md text-sm font-medium transition flex items-center shadow-lg">\
+                \uc0\u55357 \u56568  \u36664 \u20986 \u25490 \u24231 \u22294  (PNG)\
+            </button>\
+        </div>\
+    </header>\
+\
+    <main class="flex flex-1 overflow-hidden">\
+        <!-- \uc0\u24038 \u20596 \u65306 \u36051 \u23458 \u31649 \u29702  -->\
+        <aside class="w-80 bg-white border-r border-slate-200 flex flex-col shrink-0">\
+            <div class="p-4 border-b">\
+                <div class="flex border-b mb-4">\
+                    <button id="tab-single" onclick="switchGuestTab('single')" class="flex-1 py-2 text-sm font-bold border-b-2 border-indigo-600 text-indigo-600">\uc0\u21934 \u31558 \u36664 \u20837 </button>\
+                    <button id="tab-batch" onclick="switchGuestTab('batch')" class="flex-1 py-2 text-sm font-medium text-slate-500 border-b-2 border-transparent">\uc0\u25209 \u27425 \u26032 \u22686 </button>\
+                </div>\
+\
+                <div id="single-input-area">\
+                    <input id="guest-name" type="text" placeholder="\uc0\u36051 \u23458 \u22995 \u21517 " class="w-full mb-2 p-2 text-sm border rounded-md">\
+                    <select id="guest-category" class="w-full mb-2 p-2 text-sm border rounded-md">\
+                        <option value="HKAAA officers">HKAAA officers</option>\
+                        <option value="HKAAA sub-committee">HKAAA sub-committee</option>\
+                        <option value="Government">Government</option>\
+                        <option value="Clubs">Clubs</option>\
+                        <option value="Sponsors">Sponsors</option>\
+                        <option value="\uc0\u20854 \u20182 ">\u20854 \u20182 </option>\
+                    </select>\
+                    <button onclick="addSingleGuest()" class="w-full bg-slate-800 text-white py-2 rounded-md text-sm hover:bg-slate-900 transition">\uc0\u26032 \u22686 </button>\
+                </div>\
+\
+                <div id="batch-input-area" class="hidden">\
+                    <textarea id="batch-names" placeholder="\uc0\u27599 \u34892 \u19968 \u20491 \u21517 \u23383 " class="w-full mb-2 p-2 text-sm border rounded-md h-32"></textarea>\
+                    <button onclick="addBatchGuests()" class="w-full bg-slate-800 text-white py-2 rounded-md text-sm hover:bg-slate-900 transition">\uc0\u25209 \u27425 \u26032 \u22686 </button>\
+                </div>\
+            </div>\
+\
+            <div class="p-4 flex-1 overflow-y-auto">\
+                <div class="flex justify-between items-center mb-3">\
+                    <h2 class="font-bold text-slate-700">\uc0\u24453 \u20998 \u37197  (<span id="unassigned-count">0</span>)</h2>\
+                    <button onclick="clearAllData()" class="text-[10px] text-red-500 hover:underline">\uc0\u28165 \u31354 \u25152 \u26377 \u36039 \u26009 </button>\
+                </div>\
+                <div id="guest-list" class="space-y-2"></div>\
+            </div>\
+        </aside>\
+\
+        <!-- \uc0\u21491 \u20596 \u65306 \u30059 \u24067 \u21312  -->\
+        <section class="flex-1 relative overflow-hidden bg-slate-200">\
+            <div id="canvas" class="canvas-area relative" onmousedown="startPan(event)" onmousemove="doPan(event)" onmouseup="endPan()">\
+                <div id="canvas-content" class="absolute origin-top-left p-10" style="transform: translate(0px, 0px) scale(1);">\
+                    <!-- \uc0\u26700 \u23376 \u26371 \u29983 \u25104 \u22312 \u36889 \u35041  -->\
+                </div>\
+            </div>\
+\
+            <!-- \uc0\u25511 \u21046 \u37397  -->\
+            <div class="canvas-controls absolute bottom-6 right-6 flex flex-col space-y-2">\
+                <div class="bg-white rounded-lg shadow-lg border p-1 flex items-center space-x-2">\
+                    <button onclick="zoomCanvas(0.9)" class="p-2 hover:bg-slate-100 rounded">\uc0\u10134 </button>\
+                    <span id="zoom-text" class="text-sm font-mono w-12 text-center">100%</span>\
+                    <button onclick="zoomCanvas(1.1)" class="p-2 hover:bg-slate-100 rounded">\uc0\u10133 </button>\
+                </div>\
+                <button onclick="openTableModal()" class="bg-indigo-600 text-white p-4 rounded-full shadow-xl hover:bg-indigo-700 transition flex items-center justify-center font-bold">\
+                    \uc0\u10133  \u26032 \u22686 \u26700 \u20301 \
+                </button>\
+            </div>\
+        </section>\
+    </main>\
+\
+    <!-- \uc0\u26700 \u20301 \u35373 \u23450 \u24392 \u31383  -->\
+    <div id="table-modal" class="modal-overlay fixed inset-0 hidden z-50 flex items-center justify-center">\
+        <div class="bg-white rounded-xl shadow-2xl w-80 p-6">\
+            <h2 class="text-xl font-bold mb-4">\uc0\u55356 \u57213 \u65039  \u26032 \u22686 \u26700 \u20301 </h2>\
+            <div class="space-y-4">\
+                <input id="modal-table-count" type="number" value="1" min="1" class="w-full p-2 border rounded" placeholder="\uc0\u26700 \u25976 ">\
+                <input id="modal-table-capacity" type="number" value="10" min="1" class="w-full p-2 border rounded" placeholder="\uc0\u27599 \u26700 \u20154 \u25976 ">\
+                <label class="flex items-center space-x-2 text-sm">\
+                    <input id="modal-table-vip" type="checkbox"> <span>\uc0\u55357 \u56401  \u27161 \u35352 \u28858 \u20027 \u26700 </span>\
+                </label>\
+            </div>\
+            <div class="mt-6 flex space-x-2">\
+                <button onclick="confirmBatchTable()" class="flex-1 bg-indigo-600 text-white py-2 rounded font-bold">\uc0\u30906 \u35469 </button>\
+                <button onclick="closeTableModal()" class="flex-1 bg-slate-100 py-2 rounded font-bold">\uc0\u21462 \u28040 </button>\
+            </div>\
+        </div>\
+    </div>\
+\
+    <script>\
+        let guests = JSON.parse(localStorage.getItem('seating_guests')) || [];\
+        let tables = JSON.parse(localStorage.getItem('seating_tables')) || [];\
+        let selectedGuestId = null;\
+        let zoomScale = 1;\
+        let panX = 0, panY = 0;\
+        let isPanning = false;\
+        let startX, startY;\
+\
+        function switchGuestTab(tab) \{\
+            document.getElementById('single-input-area').classList.toggle('hidden', tab !== 'single');\
+            document.getElementById('batch-input-area').classList.toggle('hidden', tab !== 'batch');\
+        \}\
+\
+        function addSingleGuest() \{\
+            const name = document.getElementById('guest-name').value.trim();\
+            if (!name) return;\
+            guests.push(\{ id: Date.now().toString(), name, category: document.getElementById('guest-category').value, tableId: null \});\
+            saveToLocal(); renderAll();\
+            document.getElementById('guest-name').value = '';\
+        \}\
+\
+        function addBatchGuests() \{\
+            const names = document.getElementById('batch-names').value.trim().split('\\n');\
+            names.forEach(n => \{ if(n.trim()) guests.push(\{ id: Math.random().toString(36).substr(2,9), name: n.trim(), category: '\uc0\u20854 \u20182 ', tableId: null \}); \});\
+            saveToLocal(); renderAll();\
+            document.getElementById('batch-names').value = '';\
+        \}\
+\
+        function renderAll() \{\
+            renderGuests();\
+            renderTables();\
+        \}\
+\
+        function renderGuests() \{\
+            const list = document.getElementById('guest-list');\
+            list.innerHTML = '';\
+            const unassigned = guests.filter(g => !g.tableId);\
+            document.getElementById('unassigned-count').innerText = unassigned.length;\
+            unassigned.forEach(g => \{\
+                const item = document.createElement('div');\
+                item.className = `p-2 rounded border cursor-pointer text-sm flex justify-between $\{selectedGuestId === g.id ? 'bg-indigo-100 border-indigo-600 ring-1 ring-indigo-600' : 'bg-white hover:bg-slate-50'\}`;\
+                item.onclick = () => \{ selectedGuestId = (selectedGuestId === g.id) ? null : g.id; renderGuests(); \};\
+                item.innerHTML = `<span>$\{g.name\}</span><span class="text-[10px] text-slate-400">$\{g.category\}</span>`;\
+                list.appendChild(item);\
+            \});\
+        \}\
+\
+        function openTableModal() \{ document.getElementById('table-modal').classList.remove('hidden'); \}\
+        function closeTableModal() \{ document.getElementById('table-modal').classList.add('hidden'); \}\
+\
+        function confirmBatchTable() \{\
+            const count = parseInt(document.getElementById('modal-table-count').value);\
+            const cap = parseInt(document.getElementById('modal-table-capacity').value);\
+            const vip = document.getElementById('modal-table-vip').checked;\
+            for(let i=0; i<count; i++) \{\
+                tables.push(\{ id: 't'+Date.now()+i, name: `\uc0\u31532  $\{tables.length+1\} \u26700 `, capacity: cap, isVip: vip, x: 50 + (tables.length % 4) * 220, y: 50 + Math.floor(tables.length / 4) * 220 \});\
+            \}\
+            saveToLocal(); renderTables(); closeTableModal();\
+        \}\
+\
+        function renderTables() \{\
+            const content = document.getElementById('canvas-content');\
+            content.innerHTML = '';\
+            tables.forEach(t => \{\
+                const node = document.createElement('div');\
+                node.className = `table-node absolute w-44 bg-white rounded-full border-4 p-4 flex flex-col items-center $\{t.isVip ? 'border-amber-400 shadow-amber-100' : 'border-slate-300'\}`;\
+                node.style.left = t.x + 'px'; node.style.top = t.y + 'px';\
+                const seated = guests.filter(g => g.tableId === t.id);\
+                node.innerHTML = `\
+                    <div class="text-xs font-bold mb-2">$\{t.isVip ? '\uc0\u55357 \u56401  ' : ''\}$\{t.name\} <button onclick="deleteTable('$\{t.id\}')" class="text-red-400 ml-1">\'d7</button></div>\
+                    <div class="grid grid-cols-4 gap-1">\
+                        $\{Array.from(\{length: t.capacity\}).map((_, i) => \{\
+                            const g = seated[i];\
+                            return `<div onclick="handleSeatClick('$\{t.id\}')" class="w-6 h-6 rounded-full border flex items-center justify-center text-[8px] cursor-pointer $\{g ? 'bg-indigo-600 text-white border-indigo-700' : 'bg-slate-50 border-dashed'\}">\
+                                $\{g ? g.name.substring(0,1) : '+'\}\
+                            </div>`;\
+                        \}).join('')\}\
+                    </div>\
+                `;\
+                content.appendChild(node);\
+            \});\
+        \}\
+\
+        function handleSeatClick(tableId) \{\
+            if(!selectedGuestId) return;\
+            const table = tables.find(t => t.id === tableId);\
+            if(guests.filter(g => g.tableId === tableId).length >= table.capacity) return;\
+            const guest = guests.find(g => g.id === selectedGuestId);\
+            guest.tableId = tableId;\
+            selectedGuestId = null;\
+            saveToLocal(); renderAll();\
+        \}\
+\
+        function deleteTable(id) \{\
+            tables = tables.filter(t => t.id !== id);\
+            guests.forEach(g => \{ if(g.tableId === id) g.tableId = null; \});\
+            saveToLocal(); renderAll();\
+        \}\
+\
+        function zoomCanvas(f) \{ zoomScale *= f; updateTransform(); \}\
+        function updateTransform() \{\
+            document.getElementById('canvas-content').style.transform = `translate($\{panX\}px, $\{panY\}px) scale($\{zoomScale\})`;\
+            document.getElementById('zoom-text').innerText = Math.round(zoomScale*100)+'%';\
+        \}\
+        function startPan(e) \{ if(e.target.id === 'canvas') \{ isPanning=true; startX=e.clientX-panX; startY=e.clientY-panY; \} \}\
+        function doPan(e) \{ if(isPanning) \{ panX=e.clientX-startX; panY=e.clientY-startY; updateTransform(); \} \}\
+        function endPan() \{ isPanning=false; \}\
+\
+        function smartLayout() \{\
+            const unassigned = guests.filter(g => !g.tableId);\
+            const sortedTables = [...tables.filter(t => t.isVip), ...tables.filter(t => !t.isVip)];\
+            unassigned.forEach(g => \{\
+                for(let t of sortedTables) \{\
+                    if(guests.filter(gs => gs.tableId === t.id).length < t.capacity) \{\
+                        g.tableId = t.id; break;\
+                    \}\
+                \}\
+            \});\
+            saveToLocal(); renderAll();\
+        \}\
+\
+        async function exportSeatingChart() \{\
+            const content = document.getElementById('canvas-content');\
+            const originalTransform = content.style.transform;\
+            content.style.transform = 'scale(1)'; // \uc0\u37325 \u32622 \u32302 \u25918 \u20197 \u25235 \u21462 \
+            const canvas = await html2canvas(content, \{ backgroundColor: '#f8fafc', scale: 2 \});\
+            content.style.transform = originalTransform;\
+            const link = document.createElement('a');\
+            link.download = `\uc0\u25490 \u24231 \u22294 _$\{new Date().getTime()\}.png`;\
+            link.href = canvas.toDataURL();\
+            link.click();\
+        \}\
+\
+        function saveToLocal() \{\
+            localStorage.setItem('seating_guests', JSON.stringify(guests));\
+            localStorage.setItem('seating_tables', JSON.stringify(tables));\
+        \}\
+\
+        function clearAllData() \{\
+            if(confirm("\uc0\u30906 \u23450 \u35201 \u28165 \u31354 \u25152 \u26377 \u36039 \u26009 \u21966 \u65311 ")) \{\
+                guests = []; tables = []; saveToLocal(); renderAll();\
+            \}\
+        \}\
+\
+        window.onload = renderAll;\
+    </script>\
+</body>\
+</html>}
